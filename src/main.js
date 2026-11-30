@@ -2,57 +2,39 @@ import '@fontsource/prata/latin-400.css' // только буква «A» на �
 import './style.css'
 import Lenis from 'lenis'
 import poster from './poster.webp'
-import icon from './icon.svg?inline'
 import { Engine } from './engine.js'
 import { wordSVG } from './shapes.js'
 import { RR_PATH } from './rr-path.js'
-import { LINKS, EVENTS, SCHOOL, MENU, PHOTOS, REVIEWS, POSTS } from './content.js'
+import { LINKS, POSTS } from './content.js'
+import { isoToday, eventsHTML, nextHTML, photosHTML } from './render.js'
+import { SITE } from './site.js'
 import { clamp, ss } from './util.js'
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-const suit = (i) => `<svg class="suit ${i % 2 ? 'red' : 'white'}" viewBox="0 0 100 100" aria-hidden="true"><use href="#s-${['spade', 'heart', 'club', 'diamond'][i % 4]}"/></svg>`
 
 // ── содержимое
 $$('[data-word]').forEach((e) => (e.innerHTML = wordSVG()))
 $$('[data-rr]').forEach((e) => (e.innerHTML = `<svg viewBox="380 520 1810 1520" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="${RR_PATH}"/></svg>`))
 document.documentElement.style.setProperty('--poster', `url(${poster})`)
-document.head.append(Object.assign(document.createElement('link'), { rel: 'icon', href: icon }))
-$$('[data-link]').forEach((a) => { a.href = LINKS[a.dataset.link]; a.target = '_blank'; a.rel = 'noopener' })
 
-const now = new Date(), iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-const today = iso(now), days = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота']
-const next = EVENTS.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4)
-const short = (d) => `${d.slice(8)}.${d.slice(5, 7)}.${d.slice(2, 4)}`
-$('#eventList').innerHTML = next.length
-  ? next.map((e, i) => `<li>${suit(i)}<p class="day">${e.date === today ? 'Сегодня' : days[new Date(e.date + 'T12:00').getDay()]}, ${esc(e.time)}</p>
-    <h3>${esc(e.name)} <span>${short(e.date)}</span></h3>
-    <dl><div><dt>Стартовый стек</dt><dd>${esc(e.stack)}</dd></div><div><dt>Аддон</dt><dd>${esc(e.addon)}</dd></div>
-    <div class="${e.school ? 'on' : ''}"><dt>Школа покера</dt><dd>${e.school ? 'будет, ' + esc(e.school) : 'не будет'}</dd></div></dl></li>`).join('')
-  : '<li class="wide"><h3>Расписание следующей недели скоро появится в канале</h3></li>'
-if (next[0]) $('#nextUp').innerHTML = `<span>${next[0].date === today ? 'Сегодня' : 'Ближайшее'}</span>${esc(next[0].name)} ${short(next[0].date)}`
-else $('#nextUp').hidden = true
-
-$('#schoolList').innerHTML = SCHOOL.map((c) => `<li><h3>${esc(c.name)}</h3><p class="day">${esc(c.len)}</p><p>${esc(c.text)}</p></li>`).join('')
-$('#menuList').innerHTML = MENU.map((g) => `<div><h3>${esc(g.name)}</h3><ul>${g.items.map(([n, p]) => `<li><span>${esc(n)}</span>${p ? `<b>${esc(p)}</b>` : ''}</li>`).join('')}</ul></div>`).join('')
-$('#reviewList').innerHTML = REVIEWS.length
-  ? REVIEWS.map((r) => `<blockquote><p>${esc(r.text)}</p><cite>${esc(r.name)}</cite></blockquote>`).join('')
-  : '<p class="lead">Скоро здесь будут отзывы игроков клуба.</p>'
+// школа, меню и отзывы уже вписаны в HTML при сборке, здесь обновляются только даты
+const today = isoToday(), soon = nextHTML(today, true)
+$('#eventList').innerHTML = eventsHTML(today, true)
+$('#nextUp').innerHTML = soon; $('#nextUp').hidden = !soon
 
 // фото появляются в разметке только после раскрытия блока: до клика ничего не грузится
 let shots = []
 const photos = $('#photos')
-$('#photoCount').textContent = PHOTOS.flat().length
 const fillPhotos = () => {
   if (shots.length) return
-  $('#photoList').innerHTML = PHOTOS.map((row) => `<div class="row">${row.map(([f, w, h, alt]) => `<a class="${w > h ? 'land' : 'port'}" href="photos/${f}.webp" style="--r:${(w / h).toFixed(4)}"><img src="photos/${f}-s.webp" width="${w}" height="${h}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>`).join('')}</div>`).join('')
+  $('#photoList').innerHTML = photosHTML()
   shots = $$('#photoList a')
 }
 photos.addEventListener('toggle', () => { if (photos.open) fillPhotos() })
 
 // посты канала: официальная встройка Telegram, грузится при подходе к секции
-$('#posts').innerHTML = POSTS.map((n) => `<iframe data-src="${LINKS.channel}/${n}?embed=1&single=1&dark=1&userpic=false" title="Пост канала Русские ракеты" scrolling="no"></iframe>`).join('')
+$('#posts').innerHTML = POSTS.map((n) => `<iframe data-src="${LINKS.channel}/${n}?embed=1&single=1&dark=1&userpic=false" title="Пост канала Русские Ракеты" scrolling="no"></iframe>`).join('')
 const frames = $$('#posts iframe')
 let framesOn = false
 addEventListener('message', (e) => {
@@ -62,6 +44,10 @@ addEventListener('message', (e) => {
     if (f && d.event === 'resize' && d.height > 0) { f.style.height = d.height + 'px'; f.classList.add('ok') }
   } catch { /* чужое сообщение */ }
 })
+
+// ── цели Метрики: запись, звонок, канал, карты
+const goal = (a) => a.dataset.link || (a.protocol === 'tel:' && 'phone')
+document.addEventListener('click', (e) => { const a = e.target.closest('a'), g = a && goal(a); if (g && SITE.metrika) window.ym?.(SITE.metrika, 'reachGoal', g) })
 
 // ── навигация
 const lenis = !reduced && matchMedia('(pointer: fine)').matches ? new Lenis({ lerp: 0.12 }) : null
