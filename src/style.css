@@ -74,6 +74,7 @@ dl { display: grid; gap: 14px; margin-top: 10px } dt { font-size: 13px; color: v
 #viewer .count { position: absolute; left: var(--gx); top: max(24px, env(safe-area-inset-top, 0px)); font-size: 14px; line-height: 1.4 }
 .vb { position: absolute; width: 56px; height: 56px; padding: 16px; border: 0; background: none; color: #fff; cursor: pointer } .vb:hover { color: var(--hot) } .vb svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4 }
 .vb.close { top: max(14px, env(safe-area-inset-top, 0px)); right: 16px } .vb.prev { left: 16px; top: calc(50% - 28px) } .vb.next { right: 16px; top: calc(50% - 28px) }
+.duo { grid-template-columns: 1fr 1fr } #faqList h3 { margin-bottom: 12px } #faqList p { max-width: 620px } .tel { white-space: nowrap }
 .cards:empty { display: none } address { font-style: normal } .more { margin-top: 24px } address a:hover, .more a:hover { color: var(--hot) }
 blockquote p { margin-bottom: 14px } cite { font-style: normal; font-weight: 700; color: var(--hot) }
 .links { margin-top: clamp(28px, 4vw, 56px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px clamp(24px, 4vw, 64px) } .links a { display: flex; gap: 16px; align-items: center; text-decoration: none; font-weight: 700; font-size: clamp(18px, 1.9vw, 28px); padding: 8px 0 } .links a:hover, .links span { color: var(--hot) }
@@ -93,7 +94,7 @@ blockquote p { margin-bottom: 14px } cite { font-style: normal; font-weight: 700
   .pin { display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; padding: 0 var(--gx) max(22px, env(safe-area-inset-bottom)) } .pin .beat { position: relative; inset: auto }
   .hero-l { width: auto; gap: 16px } .hero-l .btn { width: 100% }
   .hero-r { order: -1; width: auto; text-align: left; font-size: 16px }
-  .two, .three, .four, .links { grid-template-columns: 1fr } #eventList h3 { min-height: 0 }
+  .two, .three, .four, .duo, .links { grid-template-columns: 1fr } #eventList h3 { min-height: 0 }
   #events { margin-top: 0 } dl { grid-template-columns: 1fr 1fr } main > .wrap > .btn { width: 100% }
   #posts { grid-template-columns: 1fr }
   .hero-card, .who { grid-template-columns: minmax(0, 1fr) } .who h3 { font-size: 6vw } .who dl { grid-template-columns: 1fr 1fr } .place { display: grid; gap: 6px }

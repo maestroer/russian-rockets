@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { SITE } from './src/site.js'
 import { LINKS } from './src/content.js'
-import { isoToday, eventsHTML, nextHTML, schoolHTML, menuHTML, reviewsHTML, photoCount, photoLinksHTML } from './src/render.js'
+import { isoToday, eventsHTML, nextHTML, schoolHTML, menuHTML, reviewsHTML, faqHTML, photoCount, photoLinksHTML } from './src/render.js'
 
 // Вписывает тексты из content.js прямо в HTML и собирает служебные файлы для поисковиков
 const seo = () => {
@@ -19,7 +19,7 @@ const seo = () => {
           html = html.replace(re, (m) => m + body)
         }
         fill('eventList', eventsHTML(today)); fill('nextUp', nextHTML(today)); fill('schoolList', schoolHTML())
-        fill('menuList', menuHTML()); fill('reviewList', reviewsHTML()); fill('photoCount', photoCount()); fill('photoList', photoLinksHTML())
+        fill('menuList', menuHTML()); fill('reviewList', reviewsHTML()); fill('faqList', faqHTML()); fill('photoCount', photoCount()); fill('photoList', photoLinksHTML())
         html = html.replace(/data-link="(\w+)"/g, (m, k) => {
           if (!LINKS[k]) throw new Error(`content.js: нет ссылки ${k}`)
           return `${m} href="${LINKS[k]}" target="_blank" rel="noopener"`

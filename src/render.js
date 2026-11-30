@@ -1,5 +1,5 @@
 // Разметка из content.js. Используется и в браузере, и при сборке (vite.config.js вписывает её в HTML).
-import { EVENTS, SCHOOL, MENU, PHOTOS, REVIEWS } from './content.js'
+import { EVENTS, SCHOOL, MENU, PHOTOS, REVIEWS, FAQ } from './content.js'
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const suit = (i) => `<svg class="suit ${i % 2 ? 'red' : 'white'}" viewBox="0 0 100 100" aria-hidden="true"><use href="#s-${['spade', 'heart', 'club', 'diamond'][i % 4]}"/></svg>`
@@ -28,6 +28,9 @@ export const menuHTML = () => MENU.map((g) => `<div><h3>${esc(g.name)}</h3><ul>$
 export const reviewsHTML = () => REVIEWS.length
   ? REVIEWS.map((r) => `<blockquote><p>${esc(r.text)}</p><cite>${esc(r.name)}</cite></blockquote>`).join('')
   : '<p class="lead">Отзывы игроков собраны в карточке клуба на Яндекс Картах.</p>'
+// телефон в ответе становится ссылкой и не переносится
+const phone = (s) => s.replace(/\+7 \(\d{3}\) [\d-]+/g, (t) => `<a class="tel" href="tel:+${t.replace(/\D/g, '')}">${t}</a>`)
+export const faqHTML = () => FAQ.map(([q, a]) => `<div><h3>${esc(q)}</h3><p>${phone(esc(a))}</p></div>`).join('')
 export const photoCount = () => PHOTOS.flat().length
 const row = (inner) => PHOTOS.map((r) => `<div class="row">${r.map(inner).join('')}</div>`).join('')
 const link = (body) => ([f, w, h, alt]) => `<a class="${w > h ? 'land' : 'port'}" href="photos/${f}.webp" style="--r:${(w / h).toFixed(4)}">${body(f, w, h, esc(alt))}</a>`
