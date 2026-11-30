@@ -65,8 +65,8 @@ dl { display: grid; gap: 14px; margin-top: 10px } dt { font-size: 13px; color: v
 /* фото: ряды во всю ширину, высота ряда одна, ширина по пропорции кадра */
 #photoList { display: grid; gap: clamp(8px, .9vw, 14px) } #photoList .row { display: flex; gap: inherit }
 #photoList a { display: block; flex: var(--r) 1 0; min-width: 0; aspect-ratio: var(--r); overflow: hidden; background: #160d0d } #photoList img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s } #photoList a:hover img { transform: scale(1.03) }
-#photos { margin-top: clamp(48px, 6vw, 88px) } #photos summary { display: flex; align-items: center; gap: 18px; padding: 10px 0; cursor: pointer; list-style: none } #photos summary::-webkit-details-marker { display: none } #photos summary:hover { color: var(--hot) }
-#photos summary svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; transition: transform .3s } #photos[open] summary svg { transform: rotate(180deg) } #photoList { margin-top: 28px }
+.fold { margin-top: clamp(48px, 6vw, 88px) } .fold summary { display: flex; align-items: center; gap: 18px; padding: 10px 0; cursor: pointer; list-style: none } .fold summary::-webkit-details-marker { display: none } .fold summary:hover { color: var(--hot) }
+.fold summary svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; transition: transform .3s } .fold[open] summary svg { transform: rotate(180deg) } #photoList { margin-top: 28px }
 #film video { width: min(calc(100vw - 176px), calc((100dvh - 48px) * 1.79)); background: #000 }
 .viewing { overflow: hidden }
 .full { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: rgb(6 3 3 / .96); color: #fff; overflow: hidden } .full[open] { display: grid; place-items: center } .full::backdrop { background: #000 }

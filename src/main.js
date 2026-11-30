@@ -33,10 +33,13 @@ const fillPhotos = () => {
 }
 photos.addEventListener('toggle', () => { if (photos.open) fillPhotos() })
 
-// посты канала: официальная встройка Telegram, грузится при подходе к секции
-$('#posts').innerHTML = POSTS.map((n) => `<iframe data-src="${LINKS.channel}/${n}?embed=1&single=1&dark=1&userpic=false" title="Пост канала Русские Ракеты" scrolling="no"></iframe>`).join('')
-const frames = $$('#posts iframe')
-let framesOn = false
+// посты канала: официальная встройка Telegram, создаётся только после раскрытия блока
+let frames = []
+$('#tg').addEventListener('toggle', () => {
+  if (frames.length) return
+  $('#posts').innerHTML = POSTS.map((n) => `<iframe src="${LINKS.channel}/${n}?embed=1&single=1&dark=1&userpic=false" title="Пост канала Русские Ракеты" scrolling="no"></iframe>`).join('')
+  frames = $$('#posts iframe')
+})
 addEventListener('message', (e) => {
   if (e.origin !== 'https://t.me') return
   try {
@@ -133,7 +136,6 @@ function frame(t) {
     b.style.opacity = 1 - o; b.style.visibility = o > 0.99 ? 'hidden' : 'visible'
     b.style.setProperty('--dy', `${(-o * 26).toFixed(1)}px`)
   }
-  if (!framesOn && $('#channel').getBoundingClientRect().top < innerHeight * 2) { framesOn = true; frames.forEach((f) => (f.src = f.dataset.src)) }
 }
 
 async function boot() {

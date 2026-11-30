@@ -131,7 +131,7 @@
     <h2>Отзывы</h2>
     <div id="reviewList" class="cards three"></div>
     <p class="more"><a data-link="maps">Все отзывы на&nbsp;Яндекс Картах</a></p>
-    <details id="photos">
+    <details id="photos" class="fold">
       <summary><h3>Фотографии клуба</h3><span class="day" id="photoCount"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9 9 9-9"/></svg></summary>
       <div id="photoList"></div>
     </details>
@@ -154,8 +154,10 @@
       <li><a data-link="chat">Чат игроков<span>→</span></a></li>
       <li><a data-link="bot">Приложение<span>→</span></a></li>
     </ul>
-    <h3 class="sub">Фото и&nbsp;видео из&nbsp;канала</h3>
-    <div id="posts"></div>
+    <details id="tg" class="fold">
+      <summary><h3>Фото и&nbsp;видео из&nbsp;канала</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9 9 9-9"/></svg></summary>
+      <div id="posts"></div>
+    </details>
   </section>
 </main>
 
