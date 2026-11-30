@@ -36,7 +36,7 @@ h2 { font-size: clamp(27px, 4.5vw, 68px) } h3 { font-size: clamp(19px, 1.75vw, 2
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; background: var(--red); color: #fff; font: 700 15px/1 var(--font); text-decoration: none; cursor: pointer; transition: background .2s; clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%) }
 .btn:hover { background: #ff4030 } .btn.small { min-height: 44px; padding: 0 24px; font-size: 13px }
 
-#launch { height: 560vh }
+#launch { height: 280vh }
 .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip }
 .beat { position: absolute; transform: translateY(var(--dy, 0)) }
 .hero-l { left: var(--gx); bottom: 7vh; width: min(21vw, 380px); display: grid; gap: 22px; justify-items: start }
