@@ -2,6 +2,7 @@ import '@fontsource/prata/latin-400.css' // только буква «A» на �
 import './style.css'
 import Lenis from 'lenis'
 import poster from './poster.webp'
+import icon from './icon.svg?inline'
 import { Engine } from './engine.js'
 import { wordSVG } from './shapes.js'
 import { RR_PATH } from './rr-path.js'
@@ -17,6 +18,7 @@ const suit = (i) => `<svg class="suit ${i % 2 ? 'red' : 'white'}" viewBox="0 0 1
 $$('[data-word]').forEach((e) => (e.innerHTML = wordSVG()))
 $$('[data-rr]').forEach((e) => (e.innerHTML = `<svg viewBox="380 520 1810 1520" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="${RR_PATH}"/></svg>`))
 document.documentElement.style.setProperty('--poster', `url(${poster})`)
+document.head.append(Object.assign(document.createElement('link'), { rel: 'icon', href: icon }))
 $$('[data-link]').forEach((a) => { a.href = LINKS[a.dataset.link]; a.target = '_blank'; a.rel = 'noopener' })
 
 const now = new Date(), iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
