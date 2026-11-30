@@ -44,7 +44,7 @@ addEventListener('message', (e) => {
   if (e.origin !== 'https://t.me') return
   try {
     const d = JSON.parse(e.data), f = frames.find((q) => q.contentWindow === e.source)
-    if (f && d.event === 'resize' && d.height > 0) { f.style.height = d.height + 'px'; f.classList.add('ok') }
+    if (f && d.event === 'resize' && d.height > 0) { f.style.height = d.height + 'px' }
   } catch { /* чужое сообщение */ }
 })
 
