@@ -15,7 +15,7 @@
 <header class="bar">
   <a class="mark" href="#launch" aria-label="Русские ракеты, наверх"><span data-rr></span><span class="word" data-word></span></a>
   <nav aria-label="Разделы">
-    <a href="#events">События</a><a href="#pride">Гордость RR</a><a href="#photos">Фото</a><a href="#school">Школа</a><a href="#menu">Меню</a><a href="#reviews">Отзывы</a><a href="#channel">Канал</a>
+    <a href="#events">События</a><a href="#school">Школа</a><a href="#pride">Гордость RR</a><a href="#menu">Меню</a><a href="#reviews">Отзывы</a><a href="#photos">Фото</a><a href="#channel">Канал</a>
   </nav>
   <a class="btn small" data-link="bot">Записаться</a>
 </header>
@@ -38,6 +38,15 @@
     <a class="btn" data-link="bot">Записаться</a>
   </section>
 
+  <section id="school" class="wrap">
+    <div class="two head">
+      <h2>Школа покера</h2>
+      <div class="copy"><p>Учим с&nbsp;нуля в&nbsp;своём клубе: теория, раздачи с&nbsp;тренером и&nbsp;сразу турнир. Программа предварительная.</p></div>
+    </div>
+    <ol id="schoolList" class="cards three"></ol>
+    <a class="btn" data-link="bot">Записаться в школу</a>
+  </section>
+
   <section id="club" class="wrap two">
     <h2>Покер, в&nbsp;котором решает игра</h2>
     <div class="copy">
@@ -57,23 +66,11 @@
         <p>Прошёл во&nbsp;второй день индивидуального турнира и&nbsp;играл за&nbsp;медиастолом чемпионата.</p>
         <dl><div><dt>Чемпионат</dt><dd>16–19 ноября 2026</dd></div><div><dt>Команд</dt><dd>404</dd></div><div><dt>Команда RR в&nbsp;полуфинале</dt><dd>13 место</dd></div></dl>
       </div>
+      <button class="film" type="button" data-film="video/sochi.mp4">
+        <span class="shot"><img src="video/sochi.webp" width="600" height="480" alt="" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span>
+        <b>Фильм о&nbsp;поездке в&nbsp;Сочи</b><span class="day">7 минут</span>
+      </button>
     </div>
-    <h3 class="sub">Фильм о&nbsp;поездке в&nbsp;Сочи</h3>
-    <video controls playsinline preload="none" poster="video/sochi.webp" width="1280" height="714"><source src="video/sochi.mp4" type="video/mp4"></video>
-  </section>
-
-  <section id="photos" class="wrap">
-    <h2>Фотографии клуба</h2>
-    <div id="photoList"></div>
-  </section>
-
-  <section id="school" class="wrap">
-    <div class="two head">
-      <h2>Школа покера</h2>
-      <div class="copy"><p>Учим с&nbsp;нуля в&nbsp;своём клубе: теория, раздачи с&nbsp;тренером и&nbsp;сразу турнир. Программа предварительная.</p></div>
-    </div>
-    <ol id="schoolList" class="cards three"></ol>
-    <a class="btn" data-link="bot">Записаться в школу</a>
   </section>
 
   <section id="menu" class="wrap">
@@ -85,6 +82,10 @@
   <section id="reviews" class="wrap">
     <h2>Отзывы</h2>
     <div id="reviewList" class="cards three"></div>
+    <details id="photos">
+      <summary><h3>Фотографии клуба</h3><span class="day" id="photoCount"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9 9 9-9"/></svg></summary>
+      <div id="photoList"></div>
+    </details>
   </section>
 
   <section id="channel" class="wrap">
@@ -104,7 +105,11 @@
   <p class="legal">18+. Клуб не&nbsp;организует и&nbsp;не&nbsp;проводит азартные игры. Турнирные фишки не&nbsp;имеют денежного эквивалента, денежные ставки и&nbsp;выигрыши отсутствуют.</p>
 </footer>
 
-<dialog id="viewer" aria-label="Просмотр фотографий">
+<dialog id="film" class="full" aria-label="Фильм о поездке в Сочи">
+  <button class="vb close" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 20 20M20 4 4 20"/></svg></button>
+</dialog>
+
+<dialog id="viewer" class="full" aria-label="Просмотр фотографий">
   <img alt="">
   <p class="count" aria-live="polite"></p>
   <button class="vb close" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 20 20M20 4 4 20"/></svg></button>

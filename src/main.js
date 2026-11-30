@@ -40,7 +40,16 @@ $('#reviewList').innerHTML = REVIEWS.length
   ? REVIEWS.map((r) => `<blockquote><p>${esc(r.text)}</p><cite>${esc(r.name)}</cite></blockquote>`).join('')
   : '<p class="lead">Скоро здесь будут отзывы игроков клуба.</p>'
 
-$('#photoList').innerHTML = PHOTOS.map((row) => `<div class="row">${row.map(([f, w, h, alt]) => `<a class="${w > h ? 'land' : 'port'}" href="photos/${f}.webp" style="--r:${(w / h).toFixed(4)}"><img src="photos/${f}-s.webp" width="${w}" height="${h}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>`).join('')}</div>`).join('')
+// фото появляются в разметке только после раскрытия блока: до клика ничего не грузится
+let shots = []
+const photos = $('#photos')
+$('#photoCount').textContent = PHOTOS.flat().length
+const fillPhotos = () => {
+  if (shots.length) return
+  $('#photoList').innerHTML = PHOTOS.map((row) => `<div class="row">${row.map(([f, w, h, alt]) => `<a class="${w > h ? 'land' : 'port'}" href="photos/${f}.webp" style="--r:${(w / h).toFixed(4)}"><img src="photos/${f}-s.webp" width="${w}" height="${h}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>`).join('')}</div>`).join('')
+  shots = $$('#photoList a')
+}
+photos.addEventListener('toggle', () => { if (photos.open) fillPhotos() })
 
 // посты канала: официальная встройка Telegram, грузится при подходе к секции
 $('#posts').innerHTML = POSTS.map((n) => `<iframe data-src="${LINKS.channel}/${n}?embed=1&single=1&dark=1&userpic=false" title="Пост канала Русские ракеты" scrolling="no"></iframe>`).join('')
@@ -62,26 +71,37 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]'), el = a && $(a.getAttribute('href'))
   if (!el) return
   e.preventDefault()
-  const y = el === launch ? 0 : el.getBoundingClientRect().top + scrollY
+  if (el === photos && !photos.open) { fillPhotos(); photos.open = true }
+  const y = el === launch ? 0 : el.getBoundingClientRect().top + scrollY - (el === photos ? 84 : 0)
   if (lenis) lenis.scrollTo(y, { duration: 1.6 })
   else scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' })
 })
 
 // ── просмотр фотографий
-const viewer = $('#viewer'), big = $('#viewer img'), shots = $$('#photoList a')
+const viewer = $('#viewer'), big = $('#viewer img'), root = document.documentElement
 let shot = 0
 const show = (i) => {
   shot = (i + shots.length) % shots.length
   const a = shots[shot], im = a.firstElementChild
   big.src = a.href; big.alt = im.alt; big.width = im.getAttribute('width'); big.height = im.getAttribute('height')
   $('#viewer .count').textContent = `${shot + 1} / ${shots.length}`
-  new Image().src = shots[(shot + 1) % shots.length].href
 }
-shots.forEach((a, i) => a.addEventListener('click', (e) => {
-  if (e.ctrlKey || e.metaKey || e.shiftKey) return
-  e.preventDefault(); show(i); viewer.showModal(); lenis?.stop(); document.documentElement.classList.add('viewing')
-}))
-viewer.addEventListener('close', () => { lenis?.start(); document.documentElement.classList.remove('viewing'); big.removeAttribute('src') })
+const openFull = (d) => { d.showModal(); lenis?.stop(); root.classList.add('viewing') }
+const closed = () => { lenis?.start(); root.classList.remove('viewing') }
+$('#photoList').addEventListener('click', (e) => {
+  const a = e.target.closest('a')
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return
+  e.preventDefault(); show(shots.indexOf(a)); openFull(viewer)
+})
+viewer.addEventListener('close', () => { closed(); big.removeAttribute('src') })
+// видео: элемент создаётся по клику и убирается при закрытии
+const film = $('#film')
+$('[data-film]').addEventListener('click', (e) => {
+  const v = Object.assign(document.createElement('video'), { controls: true, playsInline: true, autoplay: true, src: e.currentTarget.dataset.film })
+  film.prepend(v); openFull(film); v.play().catch(() => { /* запустит сам зритель */ })
+})
+film.addEventListener('click', (e) => { if (e.target === film || e.target.closest('.close')) film.close() })
+film.addEventListener('close', () => { closed(); const v = $('#film video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove() } })
 viewer.addEventListener('click', (e) => {
   const b = e.target.closest('button')
   if (b) b.classList.contains('close') ? viewer.close() : show(shot + (b.classList.contains('next') ? 1 : -1))
