@@ -84,7 +84,7 @@ function frame(t) {
   document.body.classList.toggle('past', L > 0.02)
   if (engine) {
     Object.assign(engine.state, p)
-    engine.update(Math.min(dt, 0.05)); engine.render()
+    engine.update(dt); engine.render()
     if (!import.meta.env.DEV) engine.adapt(dt)
     L = engine.s.L
   }

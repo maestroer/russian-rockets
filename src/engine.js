@@ -272,8 +272,8 @@ export class Engine {
 
     // ── камера
     const c = cue(L), asp = this.camera.aspect
-    const hh = this.narrow ? lerp(c.h, 11.4, c.hero) : c.h
-    const cy = c.y + (this.portrait ? -1.7 : this.narrow ? -0.95 : 0) * c.hero
+    const hh = this.narrow ? lerp(c.h, 13.4, c.hero) : c.h
+    const cy = c.y + (this.portrait ? -1.7 : this.narrow ? -2.1 : 0) * c.hero
     const D = Math.max(hh / 2 / TAN, c.w / 2 / (TAN * asp))
     const shake = Math.max(thrust - 0.3, 0) * 0.045 * calm * (1 - ss(0.5, 0.62, L))
     const sx = Math.sin(t * 47) * shake + Math.sin(t * 83) * shake * 0.6, sy = Math.cos(t * 53) * shake
