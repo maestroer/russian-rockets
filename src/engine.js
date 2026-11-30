@@ -40,19 +40,19 @@ function faceSide(g) {
 
 // Камерный скрипт. h/w: размер, который обязан влезть в кадр; y: центр; low: съёмка снизу
 const CUES = [
-  { at: 0, h: 9.2, w: 7.5, y: 0.0, low: 0, hero: 1, x: 0 },
-  { at: 0.1, h: 6.2, w: 7.0, y: 0.9, low: 0.6, hero: 0.35, x: -1.9 },
-  { at: 0.26, h: 8.4, w: 7.2, y: 2.4, low: 1.6, hero: 0, x: -1.2 },
-  { at: 0.42, h: 9.4, w: 7.2, y: 6.2, low: 1.8, hero: 0, x: 1.3 },
-  { at: 0.56, h: 9.4, w: 7.2, y: 10, low: 0.8, hero: 0, x: 0.2 },
-  { at: 0.7, h: 8, w: 7, y: 11, low: 0, hero: 0, x: 0 },
-  { at: 1, h: 8, w: 7, y: 11, low: 0, hero: 0, x: 0 },
+  { at: 0, h: 9.2, w: 7.5, y: 0.0, low: 0, hero: 1 },
+  { at: 0.1, h: 6.2, w: 7.0, y: 0.9, low: 0.6, hero: 0.35 },
+  { at: 0.26, h: 8.4, w: 7.2, y: 2.4, low: 1.6, hero: 0 },
+  { at: 0.42, h: 9.4, w: 7.2, y: 6.2, low: 1.8, hero: 0 },
+  { at: 0.56, h: 9.4, w: 7.2, y: 10, low: 0.8, hero: 0 },
+  { at: 0.7, h: 8, w: 7, y: 11, low: 0, hero: 0 },
+  { at: 1, h: 8, w: 7, y: 11, low: 0, hero: 0 },
 ]
 function cue(L) {
   let i = 0
   while (i < CUES.length - 2 && L > CUES[i + 1].at) i++
   const a = CUES[i], b = CUES[i + 1], t = ss(a.at, b.at, L), o = {}
-  for (const k of ['h', 'w', 'y', 'low', 'hero', 'x']) o[k] = lerp(a[k], b[k], t)
+  for (const k of ['h', 'w', 'y', 'low', 'hero']) o[k] = lerp(a[k], b[k], t)
   return o
 }
 
@@ -65,8 +65,8 @@ export class Engine {
     this.canvas = canvas
     this.reduced = !!opts.reduced
     this.mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 760
-    this.state = { L: 0, S: 0, F: 0, hold: 0 } // цели от страницы
-    this.s = { L: 0, S: 0, F: 0, hold: 0 } // сглаженные
+    this.state = { L: 0, S: 0 } // цели от страницы
+    this.s = { L: 0, S: 0 } // сглаженные
     this.ptr = { x: 0, y: 0, tx: 0, ty: 0 }
     this.time = 0; this.boot = 0; this.frames = 0; this.acc = 0; this.bloomOn = true; this.p = {}
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
@@ -211,21 +211,20 @@ export class Engine {
       const mat = new THREE.MeshPhysicalMaterial({ map: chipAtlas(n, T), roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1, clearcoat: 0.35, clearcoatRoughness: 0.35, envMapIntensity: 1.1 })
       const m = new THREE.InstancedMesh(geo, mat, this.perType); m.frustumCulled = false; this.scene.add(m); return m
     })
-    const N = this.perType * 4, stack = [10, 6, 1, 2]
+    const N = this.perType * 4
     const order = [...Array(N).keys()].sort((a, b) => ((a * 7919) % 101) - ((b * 7919) % 101))
     this.chips = Array.from({ length: N }, (_, i) => {
       const type = i % 4, j = Math.floor(i / 4), layer = [0, 1, 0, 2, 1][(i * 3 + j) % 5]
       return {
         type, j, layer, r: order[i] % 4,
-        tau: j === 0 ? 0.46 + type * 0.015 : 0.23 + 0.31 * order[i] / N,
+        tau: 0.23 + 0.3 * order[i] / N,
         nx: ((i * 0.618034) % 1) * 2 - 1, ny: ((i * 0.754877 + 0.13) % 1) * 2.6 - 1.3,
-        z: layer === 0 ? -13 + R() * 5 : layer === 1 ? -4 + R() * 4 : 3 + R() * 2.5,
+        z: layer === 0 ? -15 + R() * 5 : layer === 1 ? -8 + R() * 4 : -2 + R() * 3,
         s: layer === 0 ? 0.62 + R() * 0.3 : layer === 1 ? 0.6 + R() * 0.28 : 0.6 + R() * 0.25,
         e: [R() * 6.28, R() * 6.28, R() * 6.28], w: [(R() - 0.5) * 0.5, (R() - 0.5) * 0.55, (R() - 0.5) * 0.3],
-        arc: (R() - 0.5) * 6, zArc: 1 + R() * 3, stack: j < stack[type] ? j : -1,
+        arc: (R() - 0.5) * 6, zArc: 0.4 + R() * 1.4,
       }
     })
-    this.labels = NOMINALS.map(() => ({ x: 0, y: 0, a: 0 }))
   }
 
   resize() {
@@ -263,12 +262,12 @@ export class Engine {
 
   update(dt) {
     const s = this.s, g = this.state, k = this.reduced ? 1 : 1 - Math.exp(-5.5 * dt)
-    for (const q of ['L', 'S', 'F', 'hold']) s[q] += (g[q] - s[q]) * k
+    for (const q of ['L', 'S']) s[q] += (g[q] - s[q]) * k
     this.time += dt; this.boot = this.reduced ? 1 : Math.min(this.boot + dt / 2.2, 1)
     const t = this.time, L = s.L, B = this.boot, calm = this.reduced ? 0 : 1
     const ease = 1 - Math.exp(-4 * dt)
     this.ptr.x += (this.ptr.tx - this.ptr.x) * ease; this.ptr.y += (this.ptr.ty - this.ptr.y) * ease
-    const thrust = Math.max(0.16 * ss(0.5, 1, B), s.hold * 0.75, ss(0.02, 0.13, L)) * (1 - ss(0.62, 0.72, L))
+    const thrust = Math.max(0.16 * ss(0.5, 1, B), ss(0.02, 0.13, L)) * (1 - ss(0.62, 0.72, L))
     this.thrust = thrust
 
     // ── камера
@@ -278,9 +277,8 @@ export class Engine {
     const D = Math.max(hh / 2 / TAN, c.w / 2 / (TAN * asp))
     const shake = Math.max(thrust - 0.3, 0) * 0.045 * calm * (1 - ss(0.5, 0.62, L))
     const sx = Math.sin(t * 47) * shake + Math.sin(t * 83) * shake * 0.6, sy = Math.cos(t * 53) * shake
-    const cx = this.narrow ? 0 : c.x
-    this.camera.position.set(cx + this.ptr.x * 0.45 + sx, cy - c.low - this.ptr.y * 0.25 + sy, D)
-    this.camera.lookAt(cx + sx, cy + sy, 0)
+    this.camera.position.set(this.ptr.x * 0.45 + sx, cy - c.low - this.ptr.y * 0.25 + sy, D)
+    this.camera.lookAt(sx, cy + sy, 0)
     this.camera.updateMatrixWorld()
     this.scene.fog.near = D + 3; this.scene.fog.far = D + 24
     this.scene.environmentRotation.set(this.ptr.y * 0.35, -this.ptr.x * 0.7 + L * 1.2, 0)
@@ -335,7 +333,7 @@ export class Engine {
     this.soft.begin(); this.crests.forEach((q) => (q.i = 0))
     const seen = (y) => y > cy - 9 && y < cy + 9
     if (L < 0.62) {
-      const blow = ss(0.03, 0.22, L) + s.hold * 0.12
+      const blow = ss(0.03, 0.22, L)
       this.crests.forEach((q, i) => {
         const p = lit(0.45 + i * 0.05), x = q.x * (1 + blow * 0.75)
         const br = 1 + Math.sin(t * 1.3 + i * 1.9) * 0.018 * calm + blow * 0.55
@@ -343,7 +341,7 @@ export class Engine {
         this.soft.add(x, q.y - 0.12, 0.25, q.w * 1.7 * br, this.tint[q.key], 0.5 * p, 0, i * 4)
       })
       this.ground.forEach((p, i) => {
-        const a = clamp((L - p.tau + s.hold * 0.03) / 0.4); if (a <= 0) return
+        const a = clamp((L - p.tau) / 0.4); if (a <= 0) return
         const e = easeOut(a * 1.6), fade = 1 - ss(0.6, 1, a)
         const x = p.x * (0.7 + e * 5.2), y = -1.0 + p.y * 0.35 + e * p.y * 1.1 - Math.abs(p.x) * 0.2, z = p.z + e * 1.2, sc = p.s * (0.4 + e * 1.3)
         this.soft.add(x, y, z - 0.2, sc * 2.5, this.tint[p.key], 0.75 * fade * ss(0, 0.08, a), p.seed, p.seed)
@@ -385,13 +383,11 @@ export class Engine {
   }
 
   updateChips(t, L, s, cy, D, asp, calm) {
-    const show = ss(0.72, 0.86, L) * (1 - ss(0.12, 0.75, s.S)), macro = ss(0.56, 0.66, L) * (1 - ss(0.75, 0.86, L)), F = s.F
     const any = L > 0.16, hh = TAN * D, hw = hh * asp, tall = this.portrait
-    this.labels.forEach((l) => (l.a = 0))
     this.chipMeshes.forEach((m) => (m.visible = any))
     if (!any) return
     for (const c of this.chips) {
-      const mesh = this.chipMeshes[c.type], f = clamp((L - c.tau) / (c.j === 0 ? 0.2 : 0.3))
+      const mesh = this.chipMeshes[c.type], f = clamp((L - c.tau) / 0.3)
       if (f <= 0) { mesh.setMatrixAt(c.j, M.makeScale(0, 0, 0)); continue }
       const e = f * f * (3 - 2 * f)
       // дрейф по слоям: ближние едут быстрее
@@ -401,53 +397,20 @@ export class Engine {
       let nx = c.nx
       if (!tall) nx = Math.sign(nx || 1) * (c.layer === 0 ? Math.abs(nx) : 0.5 + Math.abs(nx) * 0.55)
       else if (c.layer === 2) nx = Math.sign(nx || 1) * (0.82 + Math.abs(nx) * 0.3)
-      if (c.j) { const q = 0.52 * Math.max(show, macro); nx = Math.sign(nx || 1) * (q + (1 - q) * Math.abs(nx)) }
       let x = nx * hw * kz, y = cy + ny * hh * kz, z = c.z, sc = c.s
-      if (c.j) { const q = Math.max(show, macro); if (c.layer === 2) sc *= 1 - q; else z -= (c.layer ? 13 : 5) * q }
       const tt = t * calm
       E.set(c.e[0] + tt * c.w[0] + s.S * c.w[2] * 2, c.e[1] + tt * c.w[1] + s.S * c.w[0] * 3, c.e[2] + tt * c.w[2]); Q.setFromEuler(E)
-      // витрина номиналов + макро на 25 000
-      if (c.j === 0) {
-        let tx, ty, ts, w = show
-        if (tall) { tx = (c.type % 2 - 0.5) * hw * 0.95; ty = cy + (c.type < 2 ? 0.3 : -0.36) * hh; ts = Math.min(hw * 0.36, hh * 0.17) }
-        else { tx = (c.type - 1.5) * hw * 0.44; ty = cy - hh * 0.08; ts = Math.min(hw * 0.165, hh * 0.32) }
-        this.label(c.type, tx, ty - ts * 1.28, 0.6, ss(0.84, 0.92, L) * (1 - ss(0.1, 0.4, s.S)))
-        let turn = 0
-        if (c.type === 3) {
-          w = Math.max(show, macro); turn = (1 - ss(0.56, 0.68, L)) * 4
-          tx = lerp(tx, 0, macro); ty = lerp(ty, cy, macro); ts = lerp(ts, Math.min(hh * 0.62, hw * 0.72), macro)
-        }
-        x = lerp(x, tx, w); y = lerp(y, ty, w); z = lerp(z, 0.6, w); sc = lerp(sc, ts, w)
-        E.set(Math.sin(tt * 0.7 + c.type) * 0.16 - this.ptr.y * 0.5, Math.sin(tt * 0.55 + c.type * 1.3) * 0.34 + this.ptr.x * 0.6 + turn, 0)
-        Q.slerp(Q2.setFromEuler(E), w)
-      }
-      // стартовый стек
-      if (F > 0.001) {
-        const fe = ss(0, 1, F * 1.5 - (c.stack > 0 ? c.stack * 0.045 : 0))
-        if (c.stack >= 0) {
-          const ts = tall ? Math.min(hw * 0.2, hh * 0.11) : Math.min(hw * 0.115, hh * 0.21), gap = ts * 2.16, tilt = 1.12
-          const bx = (tall ? 0 : hw * 0.46) + (c.type - 1.5) * gap, by = tall ? cy + hh * 0.34 : cy - hh * 0.3, up = c.stack * 0.215 * ts
-          x = lerp(x, bx + Math.sin(c.stack * 2.3 + c.type) * ts * 0.025, fe); y = lerp(y, by + up * Math.sin(tilt), fe); z = lerp(z, 0.5 + up * Math.cos(tilt), fe); sc = lerp(sc, ts, fe)
-          E.set(-tilt, 0, c.stack * 0.7 + c.type); Q.slerp(Q2.setFromEuler(E), fe)
-          if (c.j === 0 && F > 0.3) this.label(c.type, bx, by - ts * 0.72, 0.9, ss(0.6, 0.95, F))
-        } else sc *= 1 - fe * 0.6
-      }
       // вылет из дыма
       if (e < 1) {
         this.nozzle(c.r, c.tau, V2); const b = Math.sin(e * Math.PI)
         x = lerp(V2.x, x, e) + c.arc * b * 0.4; y = lerp(V2.y - 0.5, y, e) + b; z = lerp(V2.z, z, e) + b * c.zArc
-        sc *= 0.25 * ss(0, 0.2, f) + 0.75 * ss(0.1, 0.9, f)
+        sc *= 0.25 * ss(0, 0.2, f) + 0.75 * ss(0.1, 0.8, f)
         E.set(e * 9 + c.e[0], e * 7 * (c.arc > 0 ? 1 : -1), 0); Q.slerp(Q2.setFromEuler(E), 1 - ss(0.5, 1, e))
       }
       mesh.setMatrixAt(c.j, M.compose(V.set(x, y, z), Q, S.setScalar(sc)))
     }
     this.chipMeshes.forEach((m) => (m.instanceMatrix.needsUpdate = true))
   }
-  label(i, x, y, z, a) {
-    V.set(x, y, z).project(this.camera)
-    const l = this.labels[i]; l.x = (V.x * 0.5 + 0.5) * this.w; l.y = (-V.y * 0.5 + 0.5) * this.h; l.a = a
-  }
-
   render() { this.bloom.enabled = this.bloomOn; this.composer.render() }
 
   // качество: сначала разрешение, потом bloom

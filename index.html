@@ -4,126 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Русские ракеты</title>
-<meta name="description" content="Клуб спортивного покера «Русские ракеты»: турнирный холдем, рейтинг сезона, четыре туза на старте.">
+<meta name="description" content="Клуб спортивного покера «Русские ракеты»: турниры, школа покера, бар и кухня.">
+<link rel="icon" href="/src/icon.svg">
 <meta name="theme-color" content="#0d0707">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
+<div class="dim" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
-<div class="tags" aria-hidden="true">
-  <div class="tag"><b>1 000</b></div><div class="tag"><b>5 000</b></div><div class="tag"><b>10 000</b></div><div class="tag"><b>25 000</b></div>
-</div>
 
 <header class="bar">
   <a class="mark" href="#launch" aria-label="Русские ракеты, наверх"><span data-rr></span><span class="word" data-word></span></a>
   <nav aria-label="Разделы">
-    <a href="#club">Клуб</a><a href="#stack">Стек</a><a href="#levels">Структура</a><a href="#week">Расписание</a>
+    <a href="#events">События</a><a href="#school">Школа</a><a href="#menu">Меню</a><a href="#reviews">Отзывы</a><a href="#channel">Канал</a>
   </nav>
-  <a class="btn small" href="#sign">Записаться</a>
+  <a class="btn small" data-link="bot">Записаться</a>
 </header>
 
 <main>
-  <section id="launch" aria-label="Пуск">
+  <section id="launch" aria-label="Первый экран">
     <div class="pin">
-      <h1 class="vh">Русские ракеты, покерный клуб</h1>
-
-      <div class="beat hero-l" data-beat="-1,0,0.015,0.06">
+      <h1 class="vh">Русские ракеты, клуб спортивного покера</h1>
+      <div class="beat hero-l" data-beat="0.015,0.06">
         <p class="lead">Ракетами в&nbsp;покере зовут пару тузов. У&nbsp;нас на&nbsp;старте все четыре.</p>
-        <p class="sub">Клуб турнирного холдема. Играем на&nbsp;рейтинг сезона.</p>
-        <a class="btn" href="#sign">Записаться на игру</a>
+        <a class="btn" data-link="bot">Записаться</a>
       </div>
-
-      <div class="beat hero-r" data-beat="-1,0,0.015,0.06">
-        <button id="hold" type="button" aria-label="Удерживайте, чтобы запустить ракеты">
-          <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle class="p" cx="50" cy="50" r="46" pathLength="1"/></svg>
-          <span>Пуск</span>
-        </button>
-        <p class="hint">Удерживайте кнопку<br>или листайте вниз</p>
-        <button id="snd" type="button" aria-pressed="false">Звук выключен</button>
-      </div>
-
-      <div class="beat cap left" data-beat="0.1,0.15,0.24,0.29">
-        <h2>Зажигание</h2><p>Пики, червы, трефы, бубны. Каждая ракета несёт своего туза.</p>
-      </div>
-      <div class="beat cap right" data-beat="0.32,0.37,0.45,0.5">
-        <h2>Отрыв</h2><p>Карманные тузы приходят раз в&nbsp;221&nbsp;раздачу. Ради неё и&nbsp;садятся за&nbsp;стол.</p>
-      </div>
-      <div class="beat cap top" data-beat="0.8,0.87,2,2">
-        <h2>Фишки клуба</h2><p>Четыре номинала, от&nbsp;1&nbsp;000 до&nbsp;25&nbsp;000. На&nbsp;каждой знак RR.</p>
-      </div>
+      <a class="beat hero-r" data-beat="0.015,0.06" href="#events" id="nextUp"></a>
     </div>
   </section>
 
-  <section id="club" class="wrap club">
-    <h2 class="big">Покер, в&nbsp;котором решает игра</h2>
-    <div class="cols">
-      <p class="lead">«Русские ракеты» проводят турниры по&nbsp;техасскому холдему. У&nbsp;всех одинаковый стек, один таймер и&nbsp;одни правила.</p>
-      <p>Фишки не&nbsp;имеют денежной стоимости: их&nbsp;нельзя купить, продать или обменять. За&nbsp;место в&nbsp;турнире начисляются очки рейтинга, по&nbsp;ним собирается финал сезона. Новичкам дилер объясняет порядок торгов прямо за&nbsp;столом.</p>
+  <section id="events" class="wrap">
+    <h2>События клуба</h2>
+    <ul id="eventList" class="cards four"></ul>
+    <a class="btn" data-link="bot">Записаться</a>
+  </section>
+
+  <section id="club" class="wrap two">
+    <h2>Покер, в&nbsp;котором решает игра</h2>
+    <div class="copy">
+      <p>Клуб спортивного покера «Русские ракеты» проводит турниры по&nbsp;техасскому холдему. У&nbsp;всех одинаковый стек и&nbsp;одни правила.</p>
+      <p>Фишки не&nbsp;имеют денежной стоимости. За&nbsp;место в&nbsp;турнире начисляются очки рейтинга, лучшие игроки сезона выходят в&nbsp;финал.</p>
     </div>
   </section>
 
-  <section id="stack" class="stack">
-    <div class="pin2"><div class="wrap">
-      <div class="plate">
-        <h2 class="mid">Стартовый стек 100&nbsp;000</h2>
-        <p>Девятнадцать фишек, 50&nbsp;больших блайндов на&nbsp;первом уровне.</p>
-        <table class="sum">
-          <thead><tr><th scope="col">Номинал</th><th scope="col">Штук</th><th scope="col">Сумма</th></tr></thead>
-          <tbody>
-            <tr><th scope="row"><i class="c c1"></i>1 000</th><td>10</td><td>10 000</td></tr>
-            <tr><th scope="row"><i class="c c2"></i>5 000</th><td>6</td><td>30 000</td></tr>
-            <tr><th scope="row"><i class="c c3"></i>10 000</th><td>1</td><td>10 000</td></tr>
-            <tr><th scope="row"><i class="c c4"></i>25 000</th><td>2</td><td>50 000</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div></div>
+  <section id="school" class="wrap">
+    <div class="two head">
+      <h2>Школа покера</h2>
+      <div class="copy"><p>Учим с&nbsp;нуля в&nbsp;своём клубе: теория, раздачи с&nbsp;тренером и&nbsp;сразу турнир. Программа предварительная.</p></div>
+    </div>
+    <ol id="schoolList" class="cards three"></ol>
+    <a class="btn" data-link="bot">Записаться в школу</a>
   </section>
 
-  <section id="levels" class="wrap levels">
-    <h2 class="big">Обратный отсчёт</h2>
-    <p class="note">Структура турнира. Уровень длится 20&nbsp;минут, анте платит большой блайнд.</p>
-    <div class="scroll"><table class="board">
-      <thead><tr><th scope="col">Уровень</th><th scope="col">Блайнды</th><th scope="col">Анте</th><th scope="col">Старт</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">1</th><td>1 000 / 2 000</td><td>2 000</td><td>T+0:00</td></tr>
-        <tr><th scope="row">2</th><td>2 000 / 3 000</td><td>3 000</td><td>T+0:20</td></tr>
-        <tr><th scope="row">3</th><td>2 000 / 4 000</td><td>4 000</td><td>T+0:40</td></tr>
-        <tr class="brk"><th scope="row">Перерыв</th><td colspan="2">Бар, чай, разбор раздач</td><td>T+1:00</td></tr>
-        <tr><th scope="row">4</th><td>3 000 / 6 000</td><td>6 000</td><td>T+1:15</td></tr>
-        <tr><th scope="row">5</th><td>4 000 / 8 000</td><td>8 000</td><td>T+1:35</td></tr>
-        <tr><th scope="row">6</th><td>5 000 / 10 000</td><td>10 000</td><td>T+1:55</td></tr>
-      </tbody>
-    </table></div>
+  <section id="menu" class="wrap">
+    <h2>Меню</h2>
+    <div id="menuList" class="cards three menu"></div>
+    <p class="note">Меню предварительное, цены уточняйте в&nbsp;клубе.</p>
   </section>
 
-  <section id="week" class="wrap week">
-    <h2 class="big">Неделя запусков</h2>
-    <p class="note">Пример расписания. Даты и&nbsp;форматы подставит клуб.</p>
-    <ul>
-      <li><svg viewBox="0 0 100 100" class="black" aria-hidden="true"><use href="#s-spade"/></svg><h3>Среда</h3><p>Классика. Техасский холдем, играем до&nbsp;последней фишки.</p><time>19:00</time></li>
-      <li><svg viewBox="0 0 100 100" class="red" aria-hidden="true"><use href="#s-heart"/></svg><h3>Пятница</h3><p>Нокаут. Бонусные очки за&nbsp;каждого выбитого соперника.</p><time>19:00</time></li>
-      <li><svg viewBox="0 0 100 100" class="black" aria-hidden="true"><use href="#s-club"/></svg><h3>Суббота</h3><p>Глубокий стек. Уровни по&nbsp;30&nbsp;минут, больше игры после флопа.</p><time>18:00</time></li>
-      <li><svg viewBox="0 0 100 100" class="red" aria-hidden="true"><use href="#s-diamond"/></svg><h3>Воскресенье</h3><p>Турнир новичков. Правила и&nbsp;тренировочные раздачи перед стартом.</p><time>16:00</time></li>
+  <section id="reviews" class="wrap">
+    <h2>Отзывы</h2>
+    <div id="reviewList" class="cards three"></div>
+  </section>
+
+  <section id="channel" class="wrap">
+    <h2>Мы на&nbsp;связи</h2>
+    <ul class="links">
+      <li><a data-link="channel">Канал клуба<span>→</span></a></li>
+      <li><a data-link="chat">Чат игроков<span>→</span></a></li>
+      <li><a data-link="bot">Приложение<span>→</span></a></li>
     </ul>
-  </section>
-
-  <section id="sign" class="wrap sign">
-    <div class="sign-t"><h2 class="big">Займите место за&nbsp;столом</h2><p class="lead">Оставьте имя и&nbsp;ник. Форма соберёт готовое сообщение для администратора.</p></div>
-    <form id="join" class="plate">
-      <label for="f-format">Турнир</label>
-      <select id="f-format" name="format"><option>Классика, среда</option><option>Нокаут, пятница</option><option>Глубокий стек, суббота</option><option>Турнир новичков, воскресенье</option></select>
-      <label for="f-name">Имя</label><input id="f-name" name="name" required autocomplete="given-name">
-      <label for="f-tg">Ник в Telegram</label><input id="f-tg" name="tg" required placeholder="@nick" autocomplete="off">
-      <button class="btn" type="submit">Скопировать заявку</button>
-      <div id="joinOut" hidden aria-live="polite"><p id="joinText"></p><p id="joinMsg" class="note"></p></div>
-    </form>
+    <h3 class="sub">Фото и&nbsp;видео из&nbsp;канала</h3>
+    <div id="posts"></div>
   </section>
 </main>
 
 <footer class="wrap foot">
   <div class="word" data-word></div>
-  <p>Адрес, часы и&nbsp;контакты: впишет клуб</p>
   <p class="legal">18+. Клуб не&nbsp;организует и&nbsp;не&nbsp;проводит азартные игры. Турнирные фишки не&nbsp;имеют денежного эквивалента, денежные ставки и&nbsp;выигрыши отсутствуют.</p>
 </footer>
 

@@ -75,7 +75,7 @@ function face(x, S, n, back, mask) {
   ring(0.775, 0.014, foil); ring(0.555, 0.012, foil)
   // надпись по кругу
   const circText = (txt, start, flip) => {
-    x.font = `700 ${R * 0.092}px "Unbounded Variable"`; x.textAlign = 'center'; x.textBaseline = 'middle'
+    x.font = `700 ${R * 0.083}px "RR Rockets"`; x.textAlign = 'center'; x.textBaseline = 'middle'
     x.fillStyle = mask ? plain : (n.v === 1000 ? '#1a1415' : '#f4f0f2')
     const r = R * 0.665, tr = R * 0.012
     const ws = [...txt].map((ch) => x.measureText(ch).width + tr), tot = ws.reduce((a, b) => a + b, 0)
@@ -92,9 +92,9 @@ function face(x, S, n, back, mask) {
   x.fillStyle = foil; x.textAlign = 'center'; x.textBaseline = 'middle'
   if (!back) {
     rr(0, -R * 0.09, R * 0.62)
-    x.font = `800 ${R * 0.125}px "Unbounded Variable"`; x.fillText(n.label, 0, R * 0.335)
+    x.font = `700 ${R * 0.105}px "RR Rockets"`; x.fillText(n.label, 0, R * 0.335)
   } else {
-    x.font = `900 ${R * (n.label.length > 5 ? 0.2 : 0.235)}px "Unbounded Variable"`; x.fillText(n.label, 0, R * 0.01)
+    x.font = `700 ${R * (n.label.length > 5 ? 0.165 : 0.2)}px "RR Rockets"`; x.fillText(n.label, 0, R * 0.01)
     ;['spade', 'heart', 'club', 'diamond'].forEach((s, i) => { x.save(); x.translate((i - 1.5) * R * 0.15, -R * 0.26); x.scale(R * 0.00115, R * 0.00115); x.translate(-50, -50); x.fill(new Path2D(SUIT[s])); x.restore() })
     rr(0, R * 0.29, R * 0.24)
   }

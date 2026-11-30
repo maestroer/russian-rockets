@@ -1,115 +1,105 @@
-import '@fontsource/prata/cyrillic-400.css'
-import '@fontsource/prata/latin-400.css'
-import '@fontsource-variable/golos-text'
-import '@fontsource-variable/unbounded'
+import '@fontsource/prata/latin-400.css' // только буква «A» на ракетах
 import './style.css'
 import Lenis from 'lenis'
 import poster from './poster.webp'
 import { Engine } from './engine.js'
-import { Rumble } from './sound.js'
 import { wordSVG } from './shapes.js'
 import { RR_PATH } from './rr-path.js'
+import { LINKS, EVENTS, SCHOOL, MENU, REVIEWS, POSTS } from './content.js'
 import { clamp, ss } from './util.js'
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const suit = (i) => `<svg class="suit ${i % 2 ? 'red' : 'white'}" viewBox="0 0 100 100" aria-hidden="true"><use href="#s-${['spade', 'heart', 'club', 'diamond'][i % 4]}"/></svg>`
+
+// ── содержимое
 $$('[data-word]').forEach((e) => (e.innerHTML = wordSVG()))
 $$('[data-rr]').forEach((e) => (e.innerHTML = `<svg viewBox="380 520 1810 1520" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="${RR_PATH}"/></svg>`))
 document.documentElement.style.setProperty('--poster', `url(${poster})`)
+$$('[data-link]').forEach((a) => { a.href = LINKS[a.dataset.link]; a.target = '_blank'; a.rel = 'noopener' })
 
-const launch = $('#launch'), stackSec = $('#stack'), labels = $$('.tag'), beats = $$('[data-beat]'), hold = $('#hold')
-const rumble = new Rumble()
-let sound = false, engine = null, lenis = null
-if (!reduced && matchMedia('(pointer: fine)').matches) lenis = new Lenis({ lerp: 0.12 })
+const now = new Date(), iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const today = iso(now), days = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота']
+const next = EVENTS.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4)
+const short = (d) => `${d.slice(8)}.${d.slice(5, 7)}.${d.slice(2, 4)}`
+$('#eventList').innerHTML = next.length
+  ? next.map((e, i) => `<li>${suit(i)}<p class="day">${e.date === today ? 'Сегодня' : days[new Date(e.date + 'T12:00').getDay()]}, ${esc(e.time)}</p>
+    <h3>${esc(e.name)} <span>${short(e.date)}</span></h3>
+    <dl><div><dt>Стартовый стек</dt><dd>${esc(e.stack)}</dd></div><div><dt>Аддон</dt><dd>${esc(e.addon)}</dd></div>
+    <div class="${e.school ? 'on' : ''}"><dt>Школа покера</dt><dd>${e.school ? 'будет, ' + esc(e.school) : 'не будет'}</dd></div></dl></li>`).join('')
+  : '<li class="wide"><h3>Расписание следующей недели скоро появится в канале</h3></li>'
+if (next[0]) $('#nextUp').innerHTML = `<span>${next[0].date === today ? 'Сегодня' : 'Ближайшее'}</span>${esc(next[0].name)} ${short(next[0].date)}`
+else $('#nextUp').hidden = true
+
+$('#schoolList').innerHTML = SCHOOL.map((c) => `<li><h3>${esc(c.name)}</h3><p class="day">${esc(c.len)}</p><p>${esc(c.text)}</p></li>`).join('')
+$('#menuList').innerHTML = MENU.map((g) => `<div><h3>${esc(g.name)}</h3><ul>${g.items.map(([n, p]) => `<li><span>${esc(n)}</span>${p ? `<b>${esc(p)}</b>` : ''}</li>`).join('')}</ul></div>`).join('')
+$('#reviewList').innerHTML = REVIEWS.length
+  ? REVIEWS.map((r) => `<blockquote><p>${esc(r.text)}</p><cite>${esc(r.name)}</cite></blockquote>`).join('')
+  : '<p class="lead">Скоро здесь будут отзывы игроков клуба.</p>'
+
+// посты канала: официальная встройка Telegram, грузится при подходе к секции
+$('#posts').innerHTML = POSTS.map((n) => `<iframe data-src="${LINKS.channel}/${n}?embed=1&single=1&dark=1&userpic=false" title="Пост канала Русские ракеты" scrolling="no"></iframe>`).join('')
+const frames = $$('#posts iframe')
+let framesOn = false
+addEventListener('message', (e) => {
+  if (e.origin !== 'https://t.me') return
+  try {
+    const d = JSON.parse(e.data), f = frames.find((q) => q.contentWindow === e.source)
+    if (f && d.event === 'resize' && d.height > 0) { f.style.height = d.height + 'px'; f.classList.add('ok') }
+  } catch { /* чужое сообщение */ }
+})
 
 // ── навигация
-function go(y, dur = 1.2) {
-  if (lenis) return lenis.scrollTo(y, { duration: dur, easing: (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2) })
-  if (reduced) return scrollTo(0, y)
-  const y0 = scrollY, t0 = performance.now()
-  let stop = false
-  for (const e of ['touchstart', 'wheel', 'keydown']) addEventListener(e, () => { stop = true }, { once: true, passive: true })
-  const st = () => { const p = clamp((performance.now() - t0) / dur / 1000); if (stop) return; scrollTo(0, y0 + (y - y0) * ss(0, 1, p)); if (p < 1) requestAnimationFrame(st) }
-  st()
-}
-const topOf = (el) => el.getBoundingClientRect().top + scrollY
+const lenis = !reduced && matchMedia('(pointer: fine)').matches ? new Lenis({ lerp: 0.12 }) : null
+const launch = $('#launch'), beats = $$('[data-beat]'), dim = $('.dim')
 const launchSpan = () => launch.offsetHeight - innerHeight
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]'), el = a && $(a.getAttribute('href'))
   if (!el) return
   e.preventDefault()
-  go(el === launch ? 0 : topOf(el) + (el === stackSec ? innerHeight * 0.3 : 0), 1.6)
+  const y = el === launch ? 0 : el.getBoundingClientRect().top + scrollY
+  if (lenis) lenis.scrollTo(y, { duration: 1.6 })
+  else scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' })
 })
-
-// ── удержание: зажигание → пуск
-let holding = false, hv = 0, fired = false
-const fire = () => { fired = true; holding = false; go(topOf(launch) + launchSpan() * 0.97, 9) }
-const setSound = (on) => { sound = on; if (on) rumble.start(); $('#snd').setAttribute('aria-pressed', on); $('#snd').textContent = on ? 'Звук включён' : 'Звук выключен' }
-const down = () => { holding = true; fired = false; if (!rumble.ctx) setSound(true) }
-const up = () => { holding = false }
-hold.addEventListener('pointerdown', (e) => { e.preventDefault(); hold.focus({ preventScroll: true }); down() })
-for (const e of ['pointerup', 'pointercancel', 'blur']) addEventListener(e, up)
-hold.addEventListener('contextmenu', (e) => e.preventDefault())
-hold.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) down() } })
-hold.addEventListener('keyup', up)
-$('#snd').addEventListener('click', () => setSound(!sound))
+let engine = null
 addEventListener('pointermove', (e) => {
   if (!engine || e.pointerType !== 'mouse') return
   engine.ptr.tx = e.clientX / innerWidth * 2 - 1; engine.ptr.ty = e.clientY / innerHeight * 2 - 1
 }, { passive: true })
 
-// ── заявка
-const form = $('#join')
-form.addEventListener('submit', async (e) => {
-  e.preventDefault()
-  const f = new FormData(form)
-  const txt = `Здравствуйте! Хочу сыграть: ${f.get('format')}. Имя: ${f.get('name')}. Telegram: ${f.get('tg')}.`
-  $('#joinOut').hidden = false; $('#joinText').textContent = txt
-  try {
-    await navigator.clipboard.writeText(txt)
-    $('#joinMsg').textContent = 'Заявка скопирована. Отправьте её администратору клуба в Telegram.'
-  } catch {
-    $('#joinMsg').textContent = 'Скопируйте текст и отправьте администратору клуба в Telegram.'
-    getSelection().selectAllChildren($('#joinText'))
-  }
-})
-
 // ── кадр
+const END = 0.84 // конец сцены пуска: ракеты ушли, дым рассеялся
+const progress = () => ({ L: clamp((scrollY - launch.offsetTop) / launchSpan()) * END, S: Math.max(0, (scrollY - launch.offsetTop - launchSpan()) / innerHeight) })
 let last = performance.now()
-function frame(now) {
+function frame(t) {
   requestAnimationFrame(frame)
-  lenis?.raf(now)
-  const dt = Math.min(Math.max(now - last, 0) / 1000, 0.25)
-  last = now
-  if (holding && !fired) { hv = Math.min(1, hv + dt / 1.3); if (hv >= 1) fire() } else hv = Math.max(0, hv - dt * 1.4)
-  hold.style.setProperty('--p', hv)
-  const vh = innerHeight, span = launchSpan(), L = clamp((scrollY - launch.offsetTop) / span)
-  const sr = stackSec.getBoundingClientRect()
-  const F = (1 - ss(0.1, 0.8, sr.top / vh)) * ss(0.35, 0.95, sr.bottom / vh)
+  lenis?.raf(t)
+  const dt = Math.min(Math.max(t - last, 0) / 1000, 0.25)
+  last = t
+  const p = progress()
+  let L = p.L
   document.body.classList.toggle('past', L > 0.02)
-  let sl = L
   if (engine) {
-    Object.assign(engine.state, { L, S: Math.max(0, (scrollY - launch.offsetTop - span) / vh), F, hold: hv })
-    engine.update(Math.min(dt, 0.05)); engine.render(); if (!import.meta.env.DEV) engine.adapt(dt)
-    sl = engine.s.L
-    rumble.set(Math.max(0, engine.thrust - 0.1), sound && !document.hidden)
-    engine.labels.forEach((l, i) => { labels[i].style.opacity = l.a; labels[i].style.transform = `translate(${l.x.toFixed(1)}px,${l.y.toFixed(1)}px) translate(-50%,0)` })
+    Object.assign(engine.state, p)
+    engine.update(Math.min(dt, 0.05)); engine.render()
+    if (!import.meta.env.DEV) engine.adapt(dt)
+    L = engine.s.L
   }
-  // тексты ведёт прогресс скролла, а не IntersectionObserver
+  dim.style.opacity = ss(0.62, END, L)
   for (const b of beats) {
-    const [a, c, d, f] = b.dataset.beat.split(',').map(Number)
-    const i = a < 0 ? 1 : ss(a, c, sl), o = f > 1 ? 0 : ss(d, f, sl)
-    b.style.opacity = i * (1 - o); b.style.visibility = i * (1 - o) < 0.01 ? 'hidden' : 'visible'
-    b.style.setProperty('--dy', `${((1 - i) * 26 - o * 26).toFixed(1)}px`)
+    const [a, c] = b.dataset.beat.split(',').map(Number), o = ss(a, c, L)
+    b.style.opacity = 1 - o; b.style.visibility = o > 0.99 ? 'hidden' : 'visible'
+    b.style.setProperty('--dy', `${(-o * 26).toFixed(1)}px`)
   }
+  if (!framesOn && $('#channel').getBoundingClientRect().top < innerHeight * 2) { framesOn = true; frames.forEach((f) => (f.src = f.dataset.src)) }
 }
 
 async function boot() {
-  const fonts = [['40px Prata', 'A'], ['700 40px "Unbounded Variable"', 'РУСRSN01'], ['900 40px "Unbounded Variable"', '25 000']]
+  const fonts = [['40px Prata', 'A'], ['700 40px "RR Rockets"', 'РУС25'], ['400 16px "RR Rockets"', 'Рус']]
   try {
     await Promise.race([Promise.all(fonts.map((f) => document.fonts.load(...f))), new Promise((r) => setTimeout(r, 4000))])
     engine = new Engine($('#gl'), { reduced })
-    window.__rr = engine
     engine.update(0.001); await engine.ready(); engine.render()
     document.body.classList.add('live')
   } catch (err) {
@@ -120,11 +110,11 @@ async function boot() {
 }
 boot()
 
-// Отладка: __shot(L) ставит сцену в нужный момент пуска и прокручивает симуляцию
+// Отладка: __shot(L) ставит сцену в нужный момент
 if (import.meta.env.DEV) window.__shot = (L, y) => {
-  const v = y ?? L * launchSpan(); lenis?.stop(); lenis?.start(); window.scrollTo(0, v); lenis?.scrollTo(v, { immediate: true, force: true })
-  const vh = innerHeight, sr = stackSec.getBoundingClientRect(), span = launchSpan()
-  Object.assign(engine.state, { L: clamp(v / span), S: Math.max(0, (v - span) / vh), F: (1 - ss(0.1, 0.8, sr.top / vh)) * ss(0.35, 0.95, sr.bottom / vh) })
+  const v = y ?? L / END * launchSpan()
+  scrollTo(0, v); lenis?.scrollTo(v, { immediate: true, force: true })
+  Object.assign(engine.state, progress())
   for (let i = 0; i < 90; i++) engine.update(0.05)
   engine.render(); return v
 }
