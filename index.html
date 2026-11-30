@@ -15,7 +15,7 @@
 <header class="bar">
   <a class="mark" href="#launch" aria-label="Русские ракеты, наверх"><span data-rr></span><span class="word" data-word></span></a>
   <nav aria-label="Разделы">
-    <a href="#events">События</a><a href="#school">Школа</a><a href="#menu">Меню</a><a href="#reviews">Отзывы</a><a href="#channel">Канал</a>
+    <a href="#events">События</a><a href="#pride">Гордость RR</a><a href="#photos">Фото</a><a href="#school">Школа</a><a href="#menu">Меню</a><a href="#reviews">Отзывы</a><a href="#channel">Канал</a>
   </nav>
   <a class="btn small" data-link="bot">Записаться</a>
 </header>
@@ -25,7 +25,7 @@
     <div class="pin">
       <h1 class="vh">Русские ракеты, клуб спортивного покера</h1>
       <div class="beat hero-l" data-beat="0.015,0.06">
-        <p class="lead">Клуб спортивного покера. Играем не&nbsp;на&nbsp;деньги: фишки не&nbsp;имеют денежной стоимости, решает только игра.</p>
+        <p class="lead">Спортивный покер, не&nbsp;на&nbsp;деньги. Фишки не&nbsp;имеют ценности.</p>
         <a class="btn" data-link="bot">Записаться</a>
       </div>
       <a class="beat hero-r" data-beat="0.015,0.06" href="#events" id="nextUp"></a>
@@ -44,6 +44,27 @@
       <p>Клуб спортивного покера «Русские ракеты» проводит турниры по&nbsp;техасскому холдему. У&nbsp;всех одинаковый стек и&nbsp;одни правила.</p>
       <p>Фишки не&nbsp;имеют денежной стоимости. За&nbsp;место в&nbsp;турнире начисляются очки рейтинга, лучшие игроки сезона выходят в&nbsp;финал.</p>
     </div>
+  </section>
+
+  <section id="pride" class="wrap">
+    <h2>Гордость RR</h2>
+    <div class="hero-card">
+      <img src="photos/borodkin.webp" width="778" height="912" alt="Дмитрий Бородкин за медиастолом чемпионата" loading="lazy" decoding="async">
+      <div class="who">
+        <h3>Дмитрий Бородкин</h3>
+        <p class="lead">Представлял клуб «Русские ракеты» на&nbsp;Клубном чемпионате России по&nbsp;спортивному покеру в&nbsp;Сочи.</p>
+        <p class="place"><b>118</b><span>место в&nbsp;индивидуальном турнире, более 3000&nbsp;участников</span></p>
+        <p>Прошёл во&nbsp;второй день индивидуального турнира и&nbsp;играл за&nbsp;медиастолом чемпионата.</p>
+        <dl><div><dt>Чемпионат</dt><dd>16–19 ноября 2026</dd></div><div><dt>Команд</dt><dd>404</dd></div><div><dt>Команда RR в&nbsp;полуфинале</dt><dd>13 место</dd></div></dl>
+      </div>
+    </div>
+    <h3 class="sub">Фильм о&nbsp;поездке в&nbsp;Сочи</h3>
+    <video controls playsinline preload="none" poster="video/sochi.webp" width="1280" height="714"><source src="video/sochi.mp4" type="video/mp4"></video>
+  </section>
+
+  <section id="photos" class="wrap">
+    <h2>Фотографии клуба</h2>
+    <div id="photoList"></div>
   </section>
 
   <section id="school" class="wrap">
@@ -82,6 +103,14 @@
   <div class="word" data-word></div>
   <p class="legal">18+. Клуб не&nbsp;организует и&nbsp;не&nbsp;проводит азартные игры. Турнирные фишки не&nbsp;имеют денежного эквивалента, денежные ставки и&nbsp;выигрыши отсутствуют.</p>
 </footer>
+
+<dialog id="viewer" aria-label="Просмотр фотографий">
+  <img alt="">
+  <p class="count" aria-live="polite"></p>
+  <button class="vb close" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 20 20M20 4 4 20"/></svg></button>
+  <button class="vb prev" type="button" aria-label="Предыдущее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3 6 12l9 9"/></svg></button>
+  <button class="vb next" type="button" aria-label="Следующее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3 9 9-9 9"/></svg></button>
+</dialog>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <path id="s-spade" d="M50 4C62 24 92 40 92 64C92 80 74 86 56 74C57 84 61 91 70 96H30C39 91 43 84 44 74C26 86 8 80 8 64C8 40 38 24 50 4Z"/>

@@ -56,23 +56,42 @@ main > .wrap > .btn { margin-top: clamp(36px, 5vw, 60px) }
 #eventList h3 { min-height: 2.35em } #eventList h3 span { display: block; color: var(--hot) } .day { font-size: 14px }
 dl { display: grid; gap: 14px; margin-top: 10px } dt { font-size: 13px; color: var(--dim) } dd { margin: 0; font-weight: 700; font-size: 19px; line-height: 1.25 } .on dd { color: var(--hot) }
 .menu h3 { margin-bottom: 18px } .menu li { display: flex; justify-content: space-between; gap: 18px; padding: 7px 0 } .menu b { white-space: nowrap } #menu .note { margin-top: 32px }
+.hero-card { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 90px); align-items: end; margin-top: clamp(36px, 5vw, 72px) } .hero-card img { display: block; width: 100%; height: auto }
+.who { display: grid; gap: 18px } .who h3 { font-size: clamp(25px, 3.3vw, 52px) } .who > p:not(.place) { max-width: 620px }
+.place { display: flex; align-items: center; gap: clamp(16px, 2vw, 32px); font-weight: 700; line-height: 1.4 } .place b { font-size: clamp(82px, 11vw, 178px); line-height: 1; color: var(--hot) } .place span { max-width: 300px }
+.who dl { grid-template-columns: repeat(3, auto); justify-content: start; gap: 14px clamp(24px, 3vw, 52px) }
+#pride video { display: block; width: 100%; height: auto; margin-top: 28px; background: #000 }
+/* фото: ряды во всю ширину, высота ряда одна, ширина по пропорции кадра */
+#photoList { display: grid; gap: clamp(8px, .9vw, 14px); margin-top: clamp(36px, 5vw, 72px) } #photoList .row { display: flex; gap: inherit }
+#photoList a { display: block; flex: var(--r) 1 0; min-width: 0; aspect-ratio: var(--r); overflow: hidden; background: #160d0d } #photoList img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s } #photoList a:hover img { transform: scale(1.03) }
+.viewing { overflow: hidden }
+#viewer { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: rgb(6 3 3 / .96); color: #fff; overflow: hidden } #viewer[open] { display: grid; place-items: center } #viewer::backdrop { background: #000 }
+#viewer img { display: block; width: auto; height: auto; max-width: calc(100vw - 176px); max-height: calc(100dvh - 48px); object-fit: contain }
+#viewer .count { position: absolute; left: var(--gx); top: max(24px, env(safe-area-inset-top, 0px)); font-size: 14px; line-height: 1.4 }
+.vb { position: absolute; width: 56px; height: 56px; padding: 16px; border: 0; background: none; color: #fff; cursor: pointer } .vb:hover { color: var(--hot) } .vb svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4 }
+.vb.close { top: max(14px, env(safe-area-inset-top, 0px)); right: 16px } .vb.prev { left: 16px; top: calc(50% - 28px) } .vb.next { right: 16px; top: calc(50% - 28px) }
 blockquote p { margin-bottom: 14px } cite { font-style: normal; font-weight: 700; color: var(--hot) }
 .links { margin-top: clamp(28px, 4vw, 56px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px clamp(24px, 4vw, 64px) } .links a { display: flex; gap: 16px; align-items: center; text-decoration: none; font-weight: 700; font-size: clamp(18px, 1.9vw, 28px); padding: 8px 0 } .links a:hover, .links span { color: var(--hot) }
 .sub { margin-top: clamp(48px, 6vw, 88px) }
 #posts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); align-items: start; gap: 0 24px; margin-top: 28px } #posts iframe { display: block; width: 100%; height: 1px; border: 0; break-inside: avoid; color-scheme: auto; opacity: 0; transition: opacity .3s } #posts iframe.ok { opacity: 1; margin-bottom: 24px }
 .foot { max-width: none; padding-block: 90px max(40px, env(safe-area-inset-bottom, 0px)); display: grid; gap: 26px; background: linear-gradient(transparent, rgb(13 7 7 / .94) 34%) } .legal { color: var(--dim); font-size: 13px; max-width: 980px }
 
-@media (max-width: 1100px) { .bar nav { display: none } .four { grid-template-columns: 1fr 1fr } }
+@media (max-width: 1240px) { .bar nav { display: none } }
+@media (max-width: 1100px) { .four { grid-template-columns: 1fr 1fr } }
 @media (max-width: 999px), (max-aspect-ratio: 7/5) {
   .hero-l { bottom: 4vh; width: min(50vw, 420px) } .hero-r { bottom: 4vh; width: 34vw }
 }
 @media (max-width: 700px) {
   body { font-size: 15px }
   .mark .word { width: 112px } .mark { gap: 10px } .btn.small { padding: 0 18px; font-size: 12px }
-  .hero-l { left: var(--gx); right: var(--gx); width: auto; gap: 16px; bottom: max(22px, env(safe-area-inset-bottom)) } .hero-l .btn { width: 100% }
-  .hero-r { left: var(--gx); right: var(--gx); width: auto; text-align: left; bottom: calc(max(22px, env(safe-area-inset-bottom)) + 178px); font-size: 16px }
+  .pin { display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; padding: 0 var(--gx) max(22px, env(safe-area-inset-bottom)) } .pin .beat { position: relative; inset: auto }
+  .hero-l { width: auto; gap: 16px } .hero-l .btn { width: 100% }
+  .hero-r { order: -1; width: auto; text-align: left; font-size: 16px }
   .two, .three, .four, .links { grid-template-columns: 1fr } #eventList h3 { min-height: 0 }
   #events { margin-top: 0 } dl { grid-template-columns: 1fr 1fr } main > .wrap > .btn { width: 100% }
   #posts { grid-template-columns: 1fr }
+  .hero-card, .who { grid-template-columns: minmax(0, 1fr) } .who h3 { font-size: 6vw } .who dl { grid-template-columns: 1fr 1fr } .place { display: grid; gap: 6px }
+  #photoList { grid-template-columns: 1fr 1fr; grid-auto-flow: dense } #photoList .row { display: contents } #photoList a.port { aspect-ratio: 2 / 3 } #photoList a.land { grid-column: 1 / -1 }
+  #viewer img { max-width: 100vw; max-height: calc(100dvh - 176px) } .vb.prev, .vb.next { top: auto; bottom: max(14px, env(safe-area-inset-bottom, 0px)) }
 }
 @media (prefers-reduced-motion: reduce) { .grain { display: none } * { transition: none !important } }

@@ -6,7 +6,7 @@ import icon from './icon.svg?inline'
 import { Engine } from './engine.js'
 import { wordSVG } from './shapes.js'
 import { RR_PATH } from './rr-path.js'
-import { LINKS, EVENTS, SCHOOL, MENU, REVIEWS, POSTS } from './content.js'
+import { LINKS, EVENTS, SCHOOL, MENU, PHOTOS, REVIEWS, POSTS } from './content.js'
 import { clamp, ss } from './util.js'
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)]
@@ -40,6 +40,8 @@ $('#reviewList').innerHTML = REVIEWS.length
   ? REVIEWS.map((r) => `<blockquote><p>${esc(r.text)}</p><cite>${esc(r.name)}</cite></blockquote>`).join('')
   : '<p class="lead">Скоро здесь будут отзывы игроков клуба.</p>'
 
+$('#photoList').innerHTML = PHOTOS.map((row) => `<div class="row">${row.map(([f, w, h, alt]) => `<a class="${w > h ? 'land' : 'port'}" href="photos/${f}.webp" style="--r:${(w / h).toFixed(4)}"><img src="photos/${f}-s.webp" width="${w}" height="${h}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>`).join('')}</div>`).join('')
+
 // посты канала: официальная встройка Telegram, грузится при подходе к секции
 $('#posts').innerHTML = POSTS.map((n) => `<iframe data-src="${LINKS.channel}/${n}?embed=1&single=1&dark=1&userpic=false" title="Пост канала Русские ракеты" scrolling="no"></iframe>`).join('')
 const frames = $$('#posts iframe')
@@ -64,6 +66,37 @@ document.addEventListener('click', (e) => {
   if (lenis) lenis.scrollTo(y, { duration: 1.6 })
   else scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' })
 })
+
+// ── просмотр фотографий
+const viewer = $('#viewer'), big = $('#viewer img'), shots = $$('#photoList a')
+let shot = 0
+const show = (i) => {
+  shot = (i + shots.length) % shots.length
+  const a = shots[shot], im = a.firstElementChild
+  big.src = a.href; big.alt = im.alt; big.width = im.getAttribute('width'); big.height = im.getAttribute('height')
+  $('#viewer .count').textContent = `${shot + 1} / ${shots.length}`
+  new Image().src = shots[(shot + 1) % shots.length].href
+}
+shots.forEach((a, i) => a.addEventListener('click', (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return
+  e.preventDefault(); show(i); viewer.showModal(); lenis?.stop(); document.documentElement.classList.add('viewing')
+}))
+viewer.addEventListener('close', () => { lenis?.start(); document.documentElement.classList.remove('viewing'); big.removeAttribute('src') })
+viewer.addEventListener('click', (e) => {
+  const b = e.target.closest('button')
+  if (b) b.classList.contains('close') ? viewer.close() : show(shot + (b.classList.contains('next') ? 1 : -1))
+  else if (e.target === viewer) viewer.close()
+})
+viewer.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(shot + 1); else if (e.key === 'ArrowLeft') show(shot - 1) })
+let sx = null, sy = 0
+viewer.addEventListener('touchstart', (e) => { sx = e.touches.length === 1 ? e.touches[0].clientX : null; sy = e.touches[0].clientY }, { passive: true })
+viewer.addEventListener('touchend', (e) => {
+  if (sx === null) return
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) show(shot + (dx < 0 ? 1 : -1))
+  sx = null
+}, { passive: true })
+
 let engine = null
 addEventListener('pointermove', (e) => {
   if (!engine || e.pointerType !== 'mouse') return
